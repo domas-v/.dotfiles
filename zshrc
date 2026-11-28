@@ -174,7 +174,7 @@ function preview_stuff() {
     fi
 }
 
-alias L="preview_stuff"
+alias vv="preview_stuff"
 alias t="touch"
 alias l="eza -l --git"
 alias ll="eza -la --git"
