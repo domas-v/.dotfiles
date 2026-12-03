@@ -59,7 +59,7 @@ vim.keymap.set('c', '<C-k>', '<LEFT>', { noremap = true })
 
 -- search
 vim.keymap.set("n", "<esc>", "<cmd>nohl<cr>", { noremap = true })
-vim.keymap.set("n", "<leader>r", [[:%s/\<<C-r><C-w>\>//gI<Left><Left><Left>]])
+vim.keymap.set("n", "<leader>/", [[:%s/\<<C-r><C-w>\>//gI<Left><Left><Left>]])
 
 -- tabs
 vim.keymap.set("n", "<leader>T", "<cmd>tab split<cr>", { noremap = true })
