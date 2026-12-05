@@ -2,6 +2,11 @@
 " UI "
 """"""
 
+" disable sounds
+set noerrorbells
+set visualbell
+set t_vb=
+
 " disable vi compatibility
 set nocompatible
 
@@ -9,7 +14,7 @@ set nocompatible
 set autoread
 
 " auto-reload vimrc
-autocmd! bufwritepost vimrc source ~/.vim/vimrc
+autocmd! bufwritepost *vimrc source $MYVIMRC
 
 " show the filename in the window titlebar
 set title
@@ -106,7 +111,7 @@ set expandtab
 " Theme "
 """""""""
 
-colorscheme slate
+colorscheme habamax
 syntax enable
 set background=dark
 
