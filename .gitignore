@@ -1,4 +1,3 @@
 .DS_Store
-kitty/session-*.conf
 .api_keys*
-/.codex
+zsh_plugins.zsh
