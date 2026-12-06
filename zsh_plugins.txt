@@ -1,4 +1,10 @@
-# --- 1. Oh My Zsh Core Defaults (History, Keybindings, Completion, Git helpers) ---
+# --- Completion Definitions (must be in fpath before compinit) ---
+zsh-users/zsh-completions path:src kind:fpath
+
+# --- Initialize compinit (creates compdef before OMZ plugins load) ---
+belak/zsh-utils path:completion
+
+# --- Oh My Zsh Core Defaults ---
 ohmyzsh/ohmyzsh path:lib/history.zsh
 ohmyzsh/ohmyzsh path:lib/key-bindings.zsh
 ohmyzsh/ohmyzsh path:lib/completion.zsh
@@ -6,7 +12,7 @@ ohmyzsh/ohmyzsh path:lib/directories.zsh
 ohmyzsh/ohmyzsh path:lib/git.zsh
 ohmyzsh/ohmyzsh path:lib/clipboard.zsh
 
-# --- 2. Your Exact Oh My Zsh Plugins ---
+# --- Oh My Zsh Plugins ---
 ohmyzsh/ohmyzsh path:plugins/macos
 ohmyzsh/ohmyzsh path:plugins/brew
 ohmyzsh/ohmyzsh path:plugins/git
@@ -14,8 +20,7 @@ ohmyzsh/ohmyzsh path:plugins/zsh-interactive-cd
 ohmyzsh/ohmyzsh path:plugins/fzf
 ohmyzsh/ohmyzsh path:plugins/docker
 
-# --- 3. Your Third-Party Plugins ---
-Aloxaf/fzf-tab
-zsh-users/zsh-autosuggestions kind:defer
-
+# --- Third-Party Plugins ---
 sindresorhus/pure
+zsh-users/zsh-autosuggestions kind:defer
+Aloxaf/fzf-tab
