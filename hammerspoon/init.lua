@@ -1,6 +1,7 @@
 require("hs.ipc")  -- lets the `hs` command-line tool talk to Hammerspoon
 
 local modifier = "alt"
+hs.window.animationDuration = 0
 
 -- AUTORELOAD --
 
@@ -73,3 +74,6 @@ end
 
 
 -- APP SWITCHER? --
+hs.hotkey.bind({modifier}, "q", function()
+  hs.task.new(configDir .. "/quick-note.sh", nil):start()
+end)
