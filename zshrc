@@ -1,5 +1,10 @@
+# -*- mode: sh; sh-shell: zsh -*-
+
 # --- COMPLETION & ANTIDOTE ---
-autoload -Uz compinit && compinit
+
+if type brew &>/dev/null; then
+  FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
+fi
 
 source "$(brew --prefix)/opt/antidote/share/antidote/antidote.zsh"
 antidote load "$HOME/.dotfiles/zsh_plugins.txt"
