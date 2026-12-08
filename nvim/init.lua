@@ -6,9 +6,6 @@ vim.cmd("colorscheme kanagawa")
 
 require("config.commands")
 
-require("notes_agenda").setup(require("config.notes"))
-require("notes_tasks").setup()
-
 -- filetype fixes
 vim.filetype.add({ extension = { http = "http" } })
 vim.filetype.add({ extension = { dbout = "dbout" } })
