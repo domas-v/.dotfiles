@@ -1,6 +1,6 @@
 require("hs.ipc")  -- lets the `hs` command-line tool talk to Hammerspoon
 
-local modifier = "alt"
+local mod = "alt"
 hs.window.animationDuration = 0
 
 -- AUTORELOAD --
@@ -28,11 +28,11 @@ local function focusScreen(screen)
 end
 
 -- opt-[ / ] : focus the previous / next monitor
-hs.hotkey.bind({modifier}, "[", function()
+hs.hotkey.bind({mod}, "[", function()
     focusScreen(hs.mouse.getCurrentScreen():previous())
 end)
 
-hs.hotkey.bind({modifier}, "]", function()
+hs.hotkey.bind({mod}, "]", function()
     focusScreen(hs.mouse.getCurrentScreen():next())
 end)
 
@@ -40,8 +40,8 @@ end)
 local shiftMod = {"shift", "alt"}
 hs.hotkey.bind(shiftMod, "]", function()
     local win = hs.window.focusedWindow()
-    local targetScreen = win:screen():next()
     if win then
+        local targetScreen = win:screen():next()
         win:moveToScreen(targetScreen)
     end
 end)
@@ -56,13 +56,13 @@ end)
 
 -- APPLICATION SHORTCUTS --
 local apps = {
-    s = "org.gnu.Emacs",
-    d = "com.brave.Browser",
-    c = "com.apple.MobileSMS"
+    ["1"] = "org.gnu.Emacs",
+    ["2"] = "com.brave.Browser",
+    ["3"] = "com.apple.MobileSMS"
 }
 
 for key, app in pairs(apps) do
-    hs.hotkey.bind({modifier}, key, function()
+    hs.hotkey.bind({mod}, key, function()
         local frontApp = hs.application.frontmostApplication()
         if frontApp:bundleID() == app then
             frontApp:hide()
@@ -73,7 +73,110 @@ for key, app in pairs(apps) do
 end
 
 
--- APP SWITCHER? --
-hs.hotkey.bind({modifier}, "q", function()
+-- QUICK NOTE --
+hs.hotkey.bind({mod}, "q", function()
   hs.task.new(configDir .. "/quick-note.sh", nil):start()
+end)
+
+
+-- WINDOW TILING --
+
+-- Frames saved before a fallback move, keyed by window id, so
+-- "Return to Previous Size" also works in apps without a Window menu.
+local previousFrames = {}
+
+-- Press the menu item at `path` (e.g. {"Window", "Fill"}), skipping disabled
+-- items. Move & Resize has disabled section headers with the same titles as
+-- real commands ("Quarters"), which selectMenuItem could pick instead.
+-- Returns true if an item was pressed.
+local function pressMenuItem(app, path)
+    local el = hs.axuielement.applicationElement(app):attributeValue("AXMenuBar")
+    for i, title in ipairs(path) do
+        if i > 1 then
+            -- A menu bar item / menu item holds its submenu as an AXMenu child.
+            el = (el:attributeValue("AXChildren") or {})[1]
+            if not el then return false end
+        end
+        local found
+        for _, child in ipairs(el:attributeValue("AXChildren") or {}) do
+            if child:attributeValue("AXTitle") == title
+                and child:attributeValue("AXEnabled") then
+                found = child
+                break
+            end
+        end
+        if not found then return false end
+        el = found
+    end
+    return el:performAction("AXPress") ~= nil
+end
+
+-- Trigger one of macOS's built-in tiling commands from the Window menu.
+-- Falls back to `fallback` for apps without a standard Window menu.
+local function nativeTile(path, fallback)
+    return function()
+        local app = hs.application.frontmostApplication()
+        if not pressMenuItem(app, path) then
+            local win = hs.window.focusedWindow()
+            if win and fallback then fallback(win) end
+        end
+    end
+end
+
+-- Fallback that remembers the window's frame before running `move`.
+local function saveFrameThen(move)
+    return function(win)
+        previousFrames[win:id()] = win:frame()
+        move(win)
+    end
+end
+
+-- opt-shift-f : fill the screen
+hs.hotkey.bind(shiftMod, "f", nativeTile({"Window", "Fill"},
+    saveFrameThen(function(win) win:maximize() end)))
+
+-- opt-shift-c : center on the screen
+hs.hotkey.bind(shiftMod, "c", nativeTile({"Window", "Centre"},
+    saveFrameThen(function(win) win:centerOnScreen() end)))
+
+-- opt-shift-r : return to previous size
+hs.hotkey.bind(shiftMod, "r", nativeTile({"Window", "Move & Resize", "Return to Previous Size"},
+    function(win)
+        local frame = previousFrames[win:id()]
+        if frame then
+            win:setFrame(frame)
+            previousFrames[win:id()] = nil
+        end
+    end))
+
+-- tile to the left / right half
+hs.hotkey.bind(shiftMod, "a", nativeTile({"Window", "Move & Resize", "Left"},
+    saveFrameThen(function(win) win:moveToUnit(hs.layout.left50) end)))
+hs.hotkey.bind(shiftMod, "d", nativeTile({"Window", "Move & Resize", "Right"},
+    saveFrameThen(function(win) win:moveToUnit(hs.layout.right50) end)))
+
+-- tile to the up / bot half
+hs.hotkey.bind(shiftMod, "w", nativeTile({"Window", "Move & Resize", "Top"},
+    saveFrameThen(function(win) win:moveToUnit({x = 0, y = 0, w = 1, h = 0.5}) end)))
+hs.hotkey.bind(shiftMod, "x", nativeTile({"Window", "Move & Resize", "Bottom"},
+    saveFrameThen(function(win) win:moveToUnit({x = 0, y = 0.5, w = 1, h = 0.5}) end)))
+
+-- focus the window to the left / right
+hs.hotkey.bind({mod}, "a", function()
+    local win = hs.window.focusedWindow()
+    if win then win:focusWindowWest() end
+end)
+hs.hotkey.bind({mod}, "d", function()
+    local win = hs.window.focusedWindow()
+    if win then win:focusWindowEast() end
+end)
+
+-- focus the window to the left / right
+hs.hotkey.bind({mod}, "w", function()
+    local win = hs.window.focusedWindow()
+    if win then win:focusWindowNorth() end
+end)
+hs.hotkey.bind({mod}, "s", function()
+    local win = hs.window.focusedWindow()
+    if win then win:focusWindowSouth() end
 end)
