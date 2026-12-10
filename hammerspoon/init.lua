@@ -188,3 +188,30 @@ hs.hotkey.bind({mod}, "a", function() cycleFocus("x", -1) end)
 hs.hotkey.bind({mod}, "d", function() cycleFocus("x", 1) end)
 hs.hotkey.bind({mod}, "w", function() cycleFocus("y", -1) end)
 hs.hotkey.bind({mod}, "s", function() cycleFocus("y", 1) end)
+
+
+-- CAFFEINATE --
+
+-- Menu bar toggle that keeps the Mac and its display awake. The state is
+-- saved in hs.settings so it survives config reloads.
+caffeineMenu = hs.menubar.new()
+
+local function setCaffeine(on)
+    hs.caffeinate.set("displayIdle", on, true)
+    hs.settings.set("caffeine", on)
+    caffeineMenu:setTitle(on and "☕" or "💤")
+    caffeineMenu:setTooltip(on and "Staying awake (click to allow sleep)"
+                                or "Sleep allowed (click to stay awake)")
+end
+
+caffeineMenu:setClickCallback(function()
+    setCaffeine(not hs.caffeinate.get("displayIdle"))
+end)
+setCaffeine(hs.settings.get("caffeine") or false)
+
+
+-- PLUGINS --
+
+hs.loadSpoon("SpoonInstall")
+spoon.SpoonInstall.use_syncinstall = true
+
