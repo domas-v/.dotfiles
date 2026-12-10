@@ -55,6 +55,7 @@ end)
 
 
 -- APPLICATION SHORTCUTS --
+
 local apps = {
     ["1"] = "org.gnu.Emacs",
     ["2"] = "com.brave.Browser",
@@ -72,8 +73,7 @@ for key, app in pairs(apps) do
     end)
 end
 
-
--- QUICK NOTE --
+-- quick note
 hs.hotkey.bind({mod}, "q", function()
   hs.task.new(configDir .. "/quick-note.sh", nil):start()
 end)
@@ -161,22 +161,30 @@ hs.hotkey.bind(shiftMod, "w", nativeTile({"Window", "Move & Resize", "Top"},
 hs.hotkey.bind(shiftMod, "x", nativeTile({"Window", "Move & Resize", "Bottom"},
     saveFrameThen(function(win) win:moveToUnit({x = 0, y = 0.5, w = 1, h = 0.5}) end)))
 
--- focus the window to the left / right
-hs.hotkey.bind({mod}, "a", function()
+-- Cycle focus through the windows of the current Space, wrapping at the
+-- ends. `axis` is "x" (left to right) or "y" (top to bottom); `step` is -1
+-- (left / up) or 1 (right / down). Windows in the same place (e.g. several
+-- filling the screen) are ordered by id, so each one is reached and the
+-- order stays the same between presses.
+local function cycleFocus(axis, step)
+    local other = axis == "x" and "y" or "x"
     local win = hs.window.focusedWindow()
-    if win then win:focusWindowWest() end
-end)
-hs.hotkey.bind({mod}, "d", function()
-    local win = hs.window.focusedWindow()
-    if win then win:focusWindowEast() end
-end)
+    local wins = hs.fnutils.filter(hs.window.orderedWindows(), function(w)
+        return w:isStandard()
+    end)
+    if #wins < 2 then return end
+    table.sort(wins, function(a, b)
+        local ca, cb = a:frame().center, b:frame().center
+        if ca[axis] ~= cb[axis] then return ca[axis] < cb[axis] end
+        if ca[other] ~= cb[other] then return ca[other] < cb[other] end
+        return a:id() < b:id()
+    end)
+    local i = win and hs.fnutils.indexOf(wins, win) or 0
+    wins[(i - 1 + step) % #wins + 1]:focus()
+end
 
--- focus the window to the left / right
-hs.hotkey.bind({mod}, "w", function()
-    local win = hs.window.focusedWindow()
-    if win then win:focusWindowNorth() end
-end)
-hs.hotkey.bind({mod}, "s", function()
-    local win = hs.window.focusedWindow()
-    if win then win:focusWindowSouth() end
-end)
+-- focus the window to the left / right / up / down, wrapping at the edges
+hs.hotkey.bind({mod}, "a", function() cycleFocus("x", -1) end)
+hs.hotkey.bind({mod}, "d", function() cycleFocus("x", 1) end)
+hs.hotkey.bind({mod}, "w", function() cycleFocus("y", -1) end)
+hs.hotkey.bind({mod}, "s", function() cycleFocus("y", 1) end)
